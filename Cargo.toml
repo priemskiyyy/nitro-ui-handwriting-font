@@ -13,7 +13,9 @@ crate-type = ["staticlib", "rlib"]
 [dependencies]
 image = { version = "=0.25.10", default-features = false }
 imageproc = { version = "=0.27.0", default-features = false }
+kurbo = "=0.13.1"
 pdf-writer = "=0.15.0"
+vtracer = "=1.0.0"
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

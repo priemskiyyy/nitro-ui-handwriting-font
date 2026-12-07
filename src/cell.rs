@@ -1,7 +1,10 @@
-//! One box of the template: cut out of the photo, and its ink told from the paper and the guides.
+//! One box of the template: cut out of the photo, told ink from paper, and traced into outlines with vtracer.
 
 use image::{GrayImage, Luma};
 use imageproc::geometric_transformations::{Border, Interpolation, warp_into_with};
+use kurbo::{BezPath, Point};
+use vtracer::ir::PathCmd;
+use vtracer::{Clustering, ColorImage, Config, FitMode};
 
 use crate::page::Page;
 use crate::template;
@@ -22,9 +25,23 @@ const LIGHTEST_THRESHOLD: f64 = 0.7;
 /// Fewer ink pixels than this, half a square millimetre, is an empty box with some dust in it.
 const MINIMUM_INK: usize = 50;
 
-/// Cuts the box at `index` out of the photo and finds its ink, as black pixels on white. An empty box gives nothing.
-pub fn ink(page: &Page, index: usize) -> Option<GrayImage> {
-    find_ink(&sample(page, index))
+/// vtracer drops specks smaller than this many pixels a side.
+const SPECKLE_SIDE: usize = 4;
+
+/// A box's ink, traced: closed outlines in millimetres from the box's top left, y pointing down.
+pub struct TracedCell {
+    pub outlines: Vec<BezPath>,
+}
+
+/// Cuts the box at `index` out of the photo, finds its ink and traces it. An empty box gives no outlines.
+pub fn trace(page: &Page, index: usize) -> TracedCell {
+    let ink = find_ink(&sample(page, index));
+    let Some(ink) = ink else {
+        return TracedCell { outlines: Vec::new() };
+    };
+    TracedCell {
+        outlines: trace_ink(&ink),
+    }
 }
 
 fn sample(page: &Page, index: usize) -> GrayImage {
@@ -50,8 +67,8 @@ fn sample(page: &Page, index: usize) -> GrayImage {
     cell
 }
 
-/// The box's ink as black and white pixels, or nothing when the box is empty.
-fn find_ink(cell: &GrayImage) -> Option<GrayImage> {
+/// The box's ink as a black and white image for vtracer, or nothing when the box is empty.
+fn find_ink(cell: &GrayImage) -> Option<ColorImage> {
     let mut histogram = [0usize; 256];
     for pixel in cell.pixels() {
         histogram[usize::from(pixel[0])] += 1;
@@ -63,12 +80,50 @@ fn find_ink(cell: &GrayImage) -> Option<GrayImage> {
         return None;
     }
     let (width, height) = cell.dimensions();
-    let mut ink = GrayImage::new(width, height);
+    let mut ink = ColorImage::new_w_h(width as usize, height as usize);
     for (x, y, pixel) in cell.enumerate_pixels() {
         let value = if pixel[0] < threshold { 0 } else { 255 };
-        ink.put_pixel(x, y, Luma([value]));
+        ink.set_pixel(x as usize, y as usize, &vtracer::Color::new(value, value, value));
     }
     Some(ink)
+}
+
+fn trace_ink(ink: &ColorImage) -> Vec<BezPath> {
+    let config = Config {
+        clustering: Clustering::Binary,
+        mode: FitMode::Spline,
+        filter_speckle: SPECKLE_SIDE,
+        // Paths are read as numbers, not written to SVG, so they keep their full precision.
+        optimize: 0,
+        ..Config::default()
+    };
+    let Ok(pipeline) = config.build() else {
+        return Vec::new();
+    };
+    let Ok(document) = pipeline.run(ink) else {
+        return Vec::new();
+    };
+    document
+        .shapes
+        .iter()
+        .flat_map(|shape| shape.path.subpaths.iter())
+        .map(|subpath| to_millimetres(&subpath.commands))
+        .collect()
+}
+
+fn to_millimetres(commands: &[PathCmd]) -> BezPath {
+    let point =
+        |p: vtracer::PointF64| Point::new(p.x / PIXELS_PER_MILLIMETRE + INSET, p.y / PIXELS_PER_MILLIMETRE + INSET);
+    let mut path = BezPath::new();
+    for command in commands {
+        match *command {
+            PathCmd::MoveTo(to) => path.move_to(point(to)),
+            PathCmd::LineTo(to) => path.line_to(point(to)),
+            PathCmd::CubicTo(first, second, to) => path.curve_to(point(first), point(second), point(to)),
+            PathCmd::Close => path.close_path(),
+        }
+    }
+    path
 }
 
 /// The brightness below which `share` of the pixels are.
