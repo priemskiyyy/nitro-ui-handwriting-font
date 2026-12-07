@@ -1,0 +1,18 @@
+/target
+node_modules/
+.nitro/
+package/Frameworks/
+example/ios/build/
+example/.agent-device*/
+.DS_Store
+package/android/libs/
+example/android/build/
+example/android/app/build/
+example/android/.gradle/
+example/android/.kotlin/
+example/android/local.properties
+.venv/
+# Photos of real handwriting and the fonts made from them: personal, never committed.
+private/
+# Made-up filled-in templates for demo videos, written in downloaded fonts: `cargo run --release --example samples`.
+samples/
