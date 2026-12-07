@@ -1,0 +1,4 @@
+module HandwritingCore {
+  header "handwriting_core.h"
+  export *
+}
