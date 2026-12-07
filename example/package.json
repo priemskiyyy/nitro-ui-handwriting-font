@@ -1,0 +1,28 @@
+{
+  "name": "nitro-ui-handwriting-font-example",
+  "private": true,
+  "description": "A NitroUI app that turns a photo of a filled-in template into a font you type with",
+  "type": "module",
+  "scripts": {
+    "postinstall": "nitro-ui prepare",
+    "start": "nitro-ui start",
+    "ios": "nitro-ui ios",
+    "android": "nitro-ui android",
+    "device": "node scripts/device.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "nitro-ui test --platform ios",
+    "test:android": "nitro-ui test --platform android"
+  },
+  "dependencies": {
+    "nitro-ui-cli": "0.3.0",
+    "nitro-ui-core": "0.3.0",
+    "nitro-ui-renderer": "0.3.0",
+    "nitro-ui-handwriting-font": "workspace:*",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitro-ui-harness": "0.3.0",
+    "typescript": "7.0.2"
+  }
+}
