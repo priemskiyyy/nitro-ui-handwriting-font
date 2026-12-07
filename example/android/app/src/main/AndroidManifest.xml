@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- No internet permission: the photo becomes a font on the phone. The debug build adds it, for the dev server. -->
+  <application android:label="@string/app_name" android:theme="@style/NitroUITheme">
+    <!-- Lets simpleperf profile a Release build, to see where a scan's time goes. -->
+    <profileable android:shell="true" />
+    <activity android:name=".MainActivity" android:enableOnBackInvokedCallback="true" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <!-- HandwritingFont.share hands a font or the template to another app through this. NitroUI doesn't merge a
+         module's manifest, so the app declares it, with the authority the module asks for. -->
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.handwriting" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/handwriting_files" />
+    </provider>
+  </application>
+</manifest>
