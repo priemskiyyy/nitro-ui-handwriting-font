@@ -2,8 +2,10 @@
 //!
 //! The template is an A4 page with a box for each character and a black square in each corner (`template`). A photo
 //! of it is straightened from those squares (`page`), each box is cut out, its ink told from the paper and the guides,
-//! and traced into curves with vtracer (`cell`).
+//! and traced into curves with vtracer (`cell`), and the curves become a font through a UFO source that fontc compiles
+//! (`font`).
 
 mod cell;
+mod font;
 mod page;
 mod template;

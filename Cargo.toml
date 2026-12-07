@@ -11,10 +11,13 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
+fontc = { version = "=2.0.1", default-features = false }
 image = { version = "=0.25.10", default-features = false }
 imageproc = { version = "=0.27.0", default-features = false }
 kurbo = "=0.13.1"
+norad = "=0.19.2"
 pdf-writer = "=0.15.0"
+ufo2fontir = "=2.0.0"
 vtracer = "=1.0.0"
 
 [lints.rust]
