@@ -11,6 +11,8 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
+image = { version = "=0.25.10", default-features = false }
+imageproc = { version = "=0.27.0", default-features = false }
 pdf-writer = "=0.15.0"
 
 [lints.rust]
