@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["handwriting"],
+  "apple": {
+    "moduleName": "HandwritingFont"
+  },
+  "android": {
+    "namespace": ["handwriting"],
+    "cxxLibName": "HandwritingFont"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

@@ -1,0 +1,55 @@
+{
+  "name": "nitro-ui-handwriting-font",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Write the alphabet on a printed sheet, take a photo, and the phone turns it into a real font, offline, with vtracer and fontc. An experiment for NitroUI on iOS and Android",
+  "keywords": [
+    "nitro-ui",
+    "handwriting",
+    "font",
+    "vtracer",
+    "fontc",
+    "pdf",
+    "rust",
+    "ios",
+    "android"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "Package.swift",
+    "nitro.json",
+    "ios",
+    "src",
+    "Frameworks/HandwritingCore.xcframework",
+    "android/src",
+    "android/jni",
+    "android/libs",
+    "android/nitro-ui.cmake",
+    "README.md",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "dependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-renderer": "0.3.0",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "react": "19.3.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "prepack": "../scripts/build-ios.sh && ../scripts/build-android.sh && cp ../LICENSE LICENSE"
+  }
+}
