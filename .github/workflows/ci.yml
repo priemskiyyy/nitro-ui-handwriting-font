@@ -37,7 +37,8 @@ jobs:
 
   apple:
     name: The library, the module, the demo and the npm package
-    runs-on: macos-latest
+    # NitroUI's demo project is in Xcode 27's format, which macos-latest's Xcode 26 can't open.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
